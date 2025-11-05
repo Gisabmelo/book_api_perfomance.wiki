@@ -1,0 +1,77 @@
+📘 PLANO DE TESTES – BOOK API PERFORMANCE
+
+*Repositório:* https://github.com/Gisabmelo/book_api_perfomance
+
+*Objetivo:* Validar as funcionalidades da API de leitores e livros, garantindo a integridade dos dados, a autenticação correta e o fluxo de troca de livros entre leitores.
+Variável obrigatória: BASE_URL para execução dos testes.
+
+✅ *Endpoints contemplados*
+
+| Método | Endpoint                 | Descrição                              | Autenticação |
+| ------ | ------------------------ | -------------------------------------- | ------------ |
+| POST   | /api/leitores/cadastro   | Cadastro de leitor                     | ❌ Não        |
+| POST   | /api/auth/login          | Login de leitor                        | ❌ Não        |
+| POST   | /api/books               | Cadastro de livro                      | ✅ Sim        |
+| GET    | /api/books               | Listagem de livros com filtros         | ✅ Sim        |
+| POST   | /api/books/{id}/exchange | Troca de livro (reduz quantidade em 1) | ✅ Sim        |
+
+1️⃣ *Cadastro de Leitor – POST /api/leitores/cadastro*
+
+| Nº | Cenário                   | Entrada                                  | Resultado Esperado |
+| -- | ------------------------- | ---------------------------------------- | ------------------ |
+| 1  | Cadastro válido           | `{ "nome": "Maria", "senha": "123456" }` | ✅ 201 Created      |
+| 2  | Falha: nome ausente       | `{ "senha": "123456" }`                  | ❌ 400 Bad Request  |
+| 3  | Falha: senha ausente      | `{ "nome": "Maria" }`                    | ❌ 400 Bad Request  |
+| 4  | Falha: nome já cadastrado | Nome "Maria" já existe                   | ❌ 409 Conflict     |
+
+2️⃣ *Login de Leitor – POST /api/auth/login*
+
+| Nº | Cenário                 | Entrada                                  | Resultado Esperado |
+| -- | ----------------------- | ---------------------------------------- | ------------------ |
+| 1  | Login válido            | `{ "nome": "Maria", "senha": "123456" }` | ✅ 200 + Token JWT  |
+| 2  | Falha: nome inexistente | `{ "nome": "João", "senha": "123456" }`  | ❌ 401 Unauthorized |
+| 3  | Falha: senha incorreta  | `{ "nome": "Maria", "senha": "errado" }` | ❌ 401 Unauthorized |
+
+3️⃣ *Cadastro de Livro – POST /api/books*
+
+| Nº | Cenário                    | Entrada (Header + Body)                                            | Resultado Esperado |
+| -- | -------------------------- | ------------------------------------------------------------------ | ------------------ |
+| 1  | Cadastro válido            | Token JWT + `{ "titulo": "...", "autor": "...", "quantidade": 2 }` | ✅ 201 Created      |
+| 2  | Falha: sem token           | Sem `Authorization`                                                | ❌ 401 Unauthorized |
+| 3  | Falha: título ausente      | `{ "autor": "Autor", "quantidade": 3 }`                            | ❌ 400 Bad Request  |
+| 4  | Falha: quantidade negativa | `{ "titulo": "Livro", "autor": "Autor", "quantidade": -1 }`        | ❌ 400 Bad Request  |
+
+4️⃣* Listar Livros – GET /api/books*
+
+| Nº | Cenário              | Query Params / Headers                 | Resultado Esperado      |
+| -- | -------------------- | -------------------------------------- | ----------------------- |
+| 1  | Listagem com filtros | `?title=Hobbit&author=Tolkien` + Token | ✅ 200 + Array filtrado  |
+| 2  | Listar todos         | Sem filtros + Token                    | ✅ 200 + Array de livros |
+| 3  | Nenhum resultado     | `?title=XYZ` + Token                   | ✅ 200 + [] vazio        |
+| 4  | Falha: sem token     | Sem header Authorization               | ❌ 401 Unauthorized      |
+
+5️⃣ *Troca de Livro – POST /api/books/{id}/exchange*
+
+| Nº | Cenário                 | Condição Inicial         | Resultado Esperado    |
+| -- | ----------------------- | ------------------------ | --------------------- |
+| 1  | Troca válida            | Livro com quantidade ≥ 1 | ✅ 200 + quantidade -1 |
+| 2  | Livro não encontrado    | `id` inexistente         | ❌ 404 Not Found       |
+| 3  | Quantidade zerada       | Livro com quantidade = 0 | ❌ 400 Bad Request     |
+| 4  | Falha: sem autenticação | Sem token                | ❌ 401 Unauthorized    |
+
+🛑* Validações Gerais*
+
+Todas as respostas devem estar em JSON.
+
+Campos obrigatórios devem ser validados com mensagens claras.
+
+Endpoints protegidos exigem cabeçalho:
+
+Authorization: Bearer <token>
+
+
+
+
+
+
+
