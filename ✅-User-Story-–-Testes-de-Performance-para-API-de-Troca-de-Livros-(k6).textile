@@ -1,0 +1,87 @@
+🎯 **Visão Geral**
+
+Como engenheiro de qualidade/performance,
+Quero validar o desempenho da API de troca de livros usando k6,
+Para garantir que o sistema suporte vários usuários realizando login, cadastro de livros, busca e trocas simultaneamente, sem quedas de desempenho, erros ou lentidão excessiva.
+
+
+📌 **Funcionalidades a serem testadas com k6**
+1. 🧾 **Registro de usuário (Leitor)**
+
+Objetivo: Verificar se o endpoint consegue registrar múltiplos leitores sem falhas.
+Endpoint: POST /api/auth/register
+Critérios de sucesso:
+
+* 95% das requisições com status 201.
+
+* Tempo de resposta < 500ms.
+
+* Taxa de falhas < 1%.
+
+2. 🔐 **Login de leitor**
+
+Endpoint: POST /api/auth/login
+Objetivo: Verificar se o login funciona sob carga e se os tokens são retornados corretamente.
+Critérios:
+
+* 95% com 200 OK.
+
+* Token JWT deve ser retornado.
+
+* Tempo de resposta < 400ms.
+
+3. 📘 **Cadastro de livro**
+
+Endpoint: POST /api/books
+Objetivo: Validar se os usuários autenticados conseguem cadastrar livros em massa.
+Critérios:
+
+* 95% das requisições com status 201.
+
+* Tempo de resposta < 600ms.
+
+* Falhas de autenticação devem ser < 1%.
+
+4. 🔍 **Busca de livros**
+
+Endpoint: GET /api/books
+Objetivo: Testar performance da listagem de livros com alta quantidade de solicitações simultâneas.
+Critérios:
+
+* 99% das requisições respondem com status 200.
+
+* Tempo de resposta < 300 ms.
+
+5. 🔄 **Troca de livros entre leitores**
+
+Endpoint: POST /api/books/{id}/exchange
+Objetivo: Validar se o sistema suporta múltiplas solicitações de troca simultaneamente, decrementando a quantidade do livro.
+Critérios:
+
+* 95% das requisições com status 200.
+
+* Atualização consistente de quantidade (sem race conditions).
+
+* Tempo médio < 500 ms.
+
+Se a quantidade for 0, retorna 400 corretamente.
+
+📊 *Métricas a serem monitoradas no k6*
+
+| Métrica             | Descrição                     | Meta         |
+| ------------------- | ----------------------------- | ------------ |
+| `http_req_duration` | Tempo de resposta             | < 500ms      |
+| `http_req_failed`   | Taxa de falhas                | < 1%         |
+| `vus`               | Usuários virtuais simultâneos | Escalável    |
+| `checks`            | Validação de respostas        | 95% sucesso  |
+| `trend` de latência | Máximo, p95, p99              | Sob controle |
+
+✅ *Critérios de Aceitação (DoD)*
+
+✔ Scripts k6 prontos para rodar em /tests/performance.
+✔ Variável de ambiente BASE_URL configurável.
+✔ Geração de relatório .html ou .json de resultados.
+✔ Pipeline opcional para rodar no GitHub Actions.
+✔ Testes simulam fluxo real: login → cadastro ou troca → busca.
+✔ Logs de falhas e thresholds configurados.
+
